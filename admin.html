@@ -87,7 +87,7 @@ firebase.auth().onAuthStateChanged(user => {
   document.getElementById('panel-card').classList.toggle('hidden', !user);
   if (user) {
     document.getElementById('who').textContent = user.email;
-    db.ref('birthdayConfig').once('value').then(s => fill(s.val()));
+    db.ref('birthdayConfig').once('value').then(s => { const v = s.val() || {}; /* OLD_PHOTO_GUARD */ ['gallery1','gallery2','gallery3','signboardPic','profilePic'].forEach(k => { if (v[k] && /top4top/i.test(v[k])) v[k] = ''; }); fill(v); });
   }
 });
 </script></body></html>
