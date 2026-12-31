@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "birthdayConfig": {
+      ".read": true,
+      ".write": "auth != null"
+    }
+  }
+}

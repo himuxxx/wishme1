@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Admin Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,Arial,sans-serif;background:#160a12;color:#fff;padding:16px}
+.wrap{max-width:720px;margin:0 auto}h1{color:#ff6b9d;font-size:1.4rem}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,107,157,.35);border-radius:16px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:.82rem;color:#f3c6d8;margin:12px 0 4px}
+input,textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid #5b3448;background:#fff;color:#111;font-size:.95rem}
+button{background:linear-gradient(90deg,#ff3d7f,#c837ab);color:#fff;border:0;padding:12px 22px;border-radius:50px;font-weight:700;cursor:pointer;margin-top:16px}
+button.secondary{background:#3a2432}#status{margin-top:12px;color:#ffd700;font-size:.9rem}
+.hidden{display:none}a{color:#00efff}
+</style></head><body><div class="wrap">
+<h1>🎂 Birthday Admin Panel</h1>
+<div class="card" id="login-card">
+  <p>Firebase Authentication-e banano admin email/password diye login koro.</p>
+  <label>Email<input id="email" type="email" autocomplete="username"></label>
+  <label>Password<input id="password" type="password" autocomplete="current-password"></label>
+  <button onclick="login()">Login</button>
+  <div id="login-status"></div>
+</div>
+<div class="card hidden" id="panel-card">
+  <p>Login: <b id="who"></b> · <a href="index.html" target="_blank">Website preview</a></p>
+  <label>Hero Gender
+    <select id="f-heroGender"><option value="girl">Girl</option><option value="boy">Boy</option></select>
+  </label>
+  <label>Page Title<input id="f-pageTitle" type="text"></label><label>Birthday Name<input id="f-name" type="text"></label><label>Badge Name<input id="f-badgeName" type="text"></label><label>Credit Name<input id="f-creditName" type="text"></label><label>Music URL (or song.mp3)<input id="f-music" type="text"></label><label>Intro Subtitle<input id="f-introSub" type="text"></label><label>Intro Hey Text<input id="f-introHey" type="text"></label><label>Intro Description<textarea id="f-introDesc" rows="3"></textarea></label><label>Tree Story Title<input id="f-treeTitle" type="text"></label><label>Hero Character Name<input id="f-heroCharName" type="text"></label><label>Friend Character Name<input id="f-friendCharName" type="text"></label><label>Friend 1 Name<input id="f-friend1Name" type="text"></label><label>Friend 2 Name<input id="f-friend2Name" type="text"></label><label>Dialogue: Hi<input id="f-dlgHi" type="text"></label><label>Dialogue: Hello<input id="f-dlgHlw" type="text"></label><label>Dialogue: Happy Birthday<input id="f-dlgWish" type="text"></label><label>Dialogue: Cake Shop<input id="f-dlgShop" type="text"></label><label>Dialogue: Open Eyes<input id="f-dlgOpenEyes" type="text"></label><label>Dialogue: Wow<input id="f-dlgWow" type="text"></label><label>Dialogue: Together<input id="f-dlgTogether" type="text"></label><label>Dialogue: Gift<input id="f-dlgGift" type="text"></label><label>Signboard Photo URL<input id="f-signboardPic" type="text"></label><label>Profile Photo URL<input id="f-profilePic" type="text"></label><label>Gallery Photo 1 URL<input id="f-gallery1" type="text"></label><label>Gallery Caption 1<textarea id="f-cap1" rows="3"></textarea></label><label>Gallery Photo 2 URL<input id="f-gallery2" type="text"></label><label>Gallery Caption 2<textarea id="f-cap2" rows="3"></textarea></label><label>Gallery Photo 3 URL<input id="f-gallery3" type="text"></label><label>Gallery Caption 3<textarea id="f-cap3" rows="3"></textarea></label><label>Flip Card 1<textarea id="f-cardMsg1" rows="3"></textarea></label><label>Flip Card 2<textarea id="f-cardMsg2" rows="3"></textarea></label><label>Flip Card 3<textarea id="f-cardMsg3" rows="3"></textarea></label><label>Flip Card 4<textarea id="f-cardMsg4" rows="3"></textarea></label><label>Final Message Title<input id="f-titleMsg" type="text"></label><label>Final Message Body<textarea id="f-bodyMsg" rows="3"></textarea></label><label>Comment Page Title<input id="f-commentTitle" type="text"></label><label>Comment Placeholder<input id="f-commentPlaceholder" type="text"></label>
+  <button onclick="save()">💾 Save All Settings</button>
+  <button class="secondary" onclick="logout()">Logout</button>
+  <div id="status"></div>
+</div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+            apiKey: "AIzaSyDe4831L2FaWQ011h_QPwSSPwtgC6KboJ8",
+            authDomain: "brother-shop-bd.firebaseapp.com",
+            databaseURL: "https://brother-shop-bd-default-rtdb.firebaseio.com",
+            projectId: "brother-shop-bd",
+            storageBucket: "brother-shop-bd.firebasestorage.app",
+            messagingSenderId: "1059753405731",
+            appId: "1:1059753405731:web:d2f95a76e0da3afb3e7096",
+            measurementId: "G-0WW1TX0FFC"
+        };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const DEFAULTS = {"pageTitle": "Happy Birthday Bijoy Vai!", "name": "CSB CEO-BIJOY", "badgeName": "CSB CEO - BIJOY VAI", "creditName": "✇SᴀᴋɪʙⓋ", "music": "song.mp3", "heroGender": "boy", "introSub": "A LITTLE SURPRISE FOR YOU", "introHey": "Hey", "introDesc": "I made something special just for you.", "treeTitle": "My dearest, Happy Birthday! 🎂", "heroCharName": "Bijoy", "friendCharName": "✇SᴀᴋɪʙⓋ", "friend1Name": "Siam", "friend2Name": "Arif", "dlgHi": "Hi Bijoy 👋", "dlgHlw": "Hlw Sakib 😊", "dlgWish": "Happy Birthday Bijoy! 🎂🎉", "dlgShop": "ভাই, সেরা স্পেশাল কেকটা দিন! 🎂", "dlgOpenEyes": "এবার চোখ খোলো রিয়ান! 🎉", "dlgWow": "ওয়াও! এত সুন্দর সারপ্রাইজ! 😍", "dlgTogether": "আসো সবাই একসাথে হাত ধরে কেক কাটি! 🎂🔪", "dlgGift": "এই নাও তোমার স্পেশাল বার্থডে গিফট! 🎁❤️", "signboardPic": "https://d.top4top.io/p_365078o2b0.jpg", "profilePic": "https://d.top4top.io/p_365078o2b0.jpg", "gallery1": "https://i.top4top.io/p_3650n2bbj0.png", "cap1": "তোমার হাসিমুখ! 😊", "gallery2": "https://k.top4top.io/p_3650xejs01.jpg", "cap2": "অসাধারণ একটি মুহূর্ত! ✨", "gallery3": "https://d.top4top.io/p_365078o2b0.jpg", "cap3": "স্মৃতিময় মুহূর্তগুলো... 📸", "cardMsg1": "\"You have a special place in my heart.\"", "cardMsg2": "\"You deserve all the beautiful things in this world. ð\"", "cardMsg3": "\"One of a kind, just like you.\"", "cardMsg4": "\"MY BEST FRIEND TODAY, TOMORROW & FOREVER!\"", "titleMsg": "🎉 Happy Birthday CSB CEO – Bijoy Vai 🎉", "commentTitle": "✨ আপনার মূল্যবান মন্তব্য লিখুন 💌", "commentPlaceholder": "আপনার সুন্দর মন্তব্য বা অনুভূতি এখানে লিখুন..."};
+const KEYS = ["pageTitle", "name", "badgeName", "creditName", "music", "introSub", "introHey", "introDesc", "treeTitle", "heroCharName", "friendCharName", "friend1Name", "friend2Name", "dlgHi", "dlgHlw", "dlgWish", "dlgShop", "dlgOpenEyes", "dlgWow", "dlgTogether", "dlgGift", "signboardPic", "profilePic", "gallery1", "cap1", "gallery2", "cap2", "gallery3", "cap3", "cardMsg1", "cardMsg2", "cardMsg3", "cardMsg4", "titleMsg", "bodyMsg", "commentTitle", "commentPlaceholder", "heroGender"];
+function fill(data) {
+  KEYS.forEach(k => { const el = document.getElementById('f-' + k); if (el) el.value = (data && data[k] != null) ? data[k] : (DEFAULTS[k] || ''); });
+}
+function login() {
+  firebase.auth().signInWithEmailAndPassword(document.getElementById('email').value.trim(), document.getElementById('password').value)
+    .catch(e => document.getElementById('login-status').textContent = 'Login failed: ' + e.message);
+}
+function logout() { firebase.auth().signOut(); }
+function save() {
+  const data = {};
+  KEYS.forEach(k => { const el = document.getElementById('f-' + k); if (el) data[k] = el.value; });
+  document.getElementById('status').textContent = 'Saving...';
+  db.ref('birthdayConfig').set(data)
+    .then(() => document.getElementById('status').textContent = '✅ Saved! Website refresh korlei notun settings dekhabe.')
+    .catch(e => document.getElementById('status').textContent = '❌ Save failed: ' + e.message + ' (Firebase rules check koro)');
+}
+firebase.auth().onAuthStateChanged(user => {
+  document.getElementById('login-card').classList.toggle('hidden', !!user);
+  document.getElementById('panel-card').classList.toggle('hidden', !user);
+  if (user) {
+    document.getElementById('who').textContent = user.email;
+    db.ref('birthdayConfig').once('value').then(s => fill(s.val()));
+  }
+});
+</script></body></html>
