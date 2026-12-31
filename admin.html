@@ -66,8 +66,12 @@ function fill(data) {
   KEYS.forEach(k => { const el = document.getElementById('f-' + k); if (el) el.value = (data && data[k] != null) ? data[k] : (DEFAULTS[k] || ''); });
 }
 function login() {
+  const st = document.getElementById('login-status');
+  st.style.cssText = 'margin-top:12px;color:#ffd700;font-size:.95rem;font-weight:700';
+  st.textContent = 'Logging in...';
   firebase.auth().signInWithEmailAndPassword(document.getElementById('email').value.trim(), document.getElementById('password').value)
-    .catch(e => document.getElementById('login-status').textContent = 'Login failed: ' + e.message);
+    .then(() => { st.textContent = '✅ Login successful!'; })
+    .catch(e => { st.style.color = '#ff6b81'; st.textContent = '❌ Login failed: ' + (e.code || '') + ' ' + e.message; });
 }
 function logout() { firebase.auth().signOut(); }
 function save() {
